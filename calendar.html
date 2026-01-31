@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Календарь записи - Запись на маникюр</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', 'Segoe UI', -apple-system, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .calendar-container {
+            background-color: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(244, 114, 182, 0.15);
+            width: 100%;
+            max-width: 900px;
+            overflow: hidden;
+            border: 1px solid #fbcfe8;
+        }
+        
+        .calendar-header {
+            background: linear-gradient(to right, #f472b6, #db2777);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .calendar-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            letter-spacing: 0.5px;
+        }
+        
+        .calendar-header p {
+            font-size: 15px;
+            opacity: 0.9;
+            font-weight: 400;
+            margin-bottom: 5px;
+        }
+        
+        .telegram-direct {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 8px 16px;
+            border-radius: 20px;
+            margin-top: 5px;
+            font-size: 14px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .telegram-direct i {
+            font-size: 16px;
+        }
+        
+        .header-icon {
+            position: absolute;
+            top: 25px;
+            left: 30px;
+            font-size: 24px;
+        }
+        
+        .month-year {
+            font-size: 18px;
+            font-weight: 500;
+            margin-top: 10px;
+            color: rgba(255, 255, 255, 0.95);
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            background-color: #fdf2f8;
+            padding: 5px;
+            border-bottom: 1px solid #fbcfe8;
+        }
+        
+        .day-header {
+            padding: 15px 5px;
+            text-align: center;
+            font-weight: 600;
+            color: #db2777;
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            grid-auto-rows: 1fr;
+            gap: 1px;
+            background-color: #fbcfe8;
+            padding: 1px;
+        }
+        
+        .day-cell {
+            aspect-ratio: 1;
+            background-color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 15px 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            border-radius: 12px;
+            margin: 4px;
+        }
+        
+        .day-cell:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(244, 114, 182, 0.2);
+        }
+        
+        .day-number {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .day-of-week {
+            font-size: 13px;
+            color: #9ca3af;
+            font-weight: 500;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-top: 8px;
+        }
+        
+        .status-indicator.free {
+            background-color: #34d399;
+            box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.3);
+        }
+        
+        .status-indicator.busy {
+            background-color: #f472b6;
+            box-shadow: 0 0 0 4px rgba(244, 114, 182, 0.3);
+        }
+        
+        .free-day {
+            border: 2px solid #34d399;
+            background-color: rgba(52, 211, 153, 0.05);
+        }
+        
+        .busy-day {
+            border: 2px solid #f472b6;
+            background-color: #fdf2f8;
+        }
+        
+        .empty-day {
+            background-color: #f9fafb;
+            color: #d1d5db;
+            cursor: default;
+        }
+        
+        .empty-day:hover {
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .time-slots {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 8px;
+            text-align: center;
+            line-height: 1.4;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-weight: 500;
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(3px);
+        }
+        
+        .modal {
+            background-color: white;
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            position: relative;
+            animation: modalAppear 0.3s ease-out;
+        }
+        
+        @keyframes modalAppear {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        
+        .modal-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 600;
+            color: #111827;
+        }
+        
+        .modal-date {
+            font-size: 16px;
+            color: #6b7280;
+            font-weight: 500;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #9ca3af;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+        
+        .modal-close:hover {
+            background-color: #f3f4f6;
+            color: #111827;
+        }
+        
+        .modal-status {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .status-busy {
+            background-color: #fdf2f8;
+            color: #db2777;
+            border: 1px solid #fbcfe8;
+        }
+        
+        .status-free {
+            background-color: #ecfdf5;
+            color: #059669;
+            border: 1px solid #34d399;
+        }
+        
+        .modal-times {
+            margin-top: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .times-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .times-title i {
+            color: #f472b6;
+        }
+        
+        .time-slots-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .time-slot {
+            padding: 10px 18px;
+            background-color: #f9fafb;
+            border-radius: 12px;
+            font-weight: 500;
+            color: #374151;
+            border: 1px solid #e5e7eb;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        
+        .time-slot:hover {
+            background-color: #f3f4f6;
+            transform: translateY(-2px);
+        }
+        
+        .time-slot.free-time {
+            background-color: #ecfdf5;
+            border-color: #34d399;
+            color: #065f46;
+        }
+        
+        .time-slot.selected {
+            background-color: #f472b6;
+            color: white;
+            border-color: #f472b6;
+        }
+        
+        .book-button {
+            background: linear-gradient(to right, #0088cc, #34aadc);
+            color: white;
+            border: none;
+            padding: 16px 30px;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .book-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 136, 204, 0.3);
+            background: linear-gradient(to right, #0095e6, #34aadc);
+        }
+        
+        .book-button:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            padding: 20px;
+            background-color: #fdf2f8;
+            border-top: 1px solid #fbcfe8;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #4b5563;
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+        
+        .legend-busy {
+            background-color: #f472b6;
+        }
+        
+        .legend-free {
+            background-color: #34d399;
+        }
+        
+        .telegram-hint {
+            text-align: center;
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 10px;
+            padding: 0 10px;
+            line-height: 1.5;
+        }
+        
+        @media (max-width: 768px) {
+            .calendar-container {
+                border-radius: 20px;
+            }
+            
+            .calendar-header {
+                padding: 20px;
+            }
+            
+            .calendar-header h1 {
+                font-size: 24px;
+            }
+            
+            .header-icon {
+                position: static;
+                margin-bottom: 10px;
+            }
+            
+            .day-header {
+                padding: 12px 5px;
+                font-size: 14px;
+            }
+            
+            .day-number {
+                font-size: 18px;
+            }
+            
+            .time-slots {
+                font-size: 10px;
+            }
+            
+            .legend {
+                flex-direction: column;
+                gap: 12px;
+                align-items: center;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .day-cell {
+                padding: 10px 3px;
+                margin: 2px;
+                border-radius: 8px;
+            }
+            
+            .day-number {
+                font-size: 16px;
+            }
+            
+            .day-of-week {
+                font-size: 11px;
+            }
+            
+            .book-button {
+                padding: 14px 20px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calendar-container">
+        <div class="calendar-header">
+            <div class="header-icon">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+            <h1>Свободные окошки на Январь 2025</h1>
+            <p>Выберите удобное время и запишитесь в Telegram</p>
+            <div class="telegram-direct">
+                <i class="fab fa-telegram"></i>
+                <span>Запись напрямую к @ZenaTvoa</span>
+            </div>
+            <div class="month-year">Январь 2025</div>
+        </div>
+        
+        <div class="calendar-grid">
+            <div class="day-header">ПН</div>
+            <div class="day-header">ВТ</div>
+            <div class="day-header">СР</div>
+            <div class="day-header">ЧТ</div>
+            <div class="day-header">ПТ</div>
+            <div class="day-header">СБ</div>
+            <div class="day-header">ВС</div>
+        </div>
+        
+        <div class="calendar-days" id="calendarDays">
+            <!-- Календарь будет сгенерирован JavaScript -->
+        </div>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color legend-busy"></div>
+                <span>Занятый день</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color legend-free"></div>
+                <span>Свободное время</span>
+            </div>
+        </div>
+        
+        <div class="telegram-hint">
+            <i class="fas fa-info-circle"></i> После выбора времени откроется Telegram с готовым сообщением
+        </div>
+    </div>
+    
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <div>
+                    <div class="modal-title" id="modalDayTitle">День</div>
+                    <div class="modal-date" id="modalDate">дата</div>
+                </div>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+            
+            <div class="modal-status" id="modalStatus">Статус</div>
+            
+            <div class="modal-times">
+                <div class="times-title">
+                    <i class="far fa-clock"></i>
+                    <span>Доступное время</span>
+                </div>
+                <div class="time-slots-list" id="modalTimeSlots">
+                    <!-- Временные слоты будут добавлены через JS -->
+                </div>
+            </div>
+            
+            <button class="book-button" id="bookButton" disabled>
+                <i class="fab fa-telegram"></i>
+                <span id="bookButtonText">Записаться на выбранное время</span>
+            </button>
+            
+            <div class="telegram-hint" style="margin-top: 15px;">
+                <i class="fas fa-external-link-alt"></i> Откроется Telegram с сообщением для @ZenaTvoa
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Telegram username мастера
+        const TELEGRAM_USERNAME = "ZenaTvoa";
+        
+        // Данные о доступных днях и времени
+        const availabilityData = {
+            "2025-01-03": ["10:00", "14:00"],
+            "2025-01-04": ["10:00", "16:00", "18:00"],
+            "2025-01-05": ["10:00", "14:00"],
+            "2025-01-07": ["10:00", "18:00"],
+            "2025-01-08": ["18:30", "20:30"],
+            "2025-01-09": ["14:00"],
+            "2025-01-22": ["18:30"],
+            "2025-01-23": ["14:00", "16:00"],
+            "2025-01-24": ["11:45"],
+            "2025-01-27": ["16:00", "18:00"],
+            "2025-01-28": ["16:00"],
+            "2025-01-29": ["14:00", "16:00", "18:00", "20:00"]
+        };
+
+        // Все дни января 2025, которые полностью заняты
+        const busyDays = [
+            "2025-01-01", "2025-01-02", "2025-01-06", "2025-01-10",
+            "2025-01-11", "2025-01-12", "2025-01-13", "2025-01-14",
+            "2025-01-15", "2025-01-16", "2025-01-17", "2025-01-18",
+            "2025-01-19", "2025-01-20", "2025-01-21", "2025-01-25",
+            "2025-01-26", "2025-01-30", "2025-01-31"
+        ];
+
+        // Русские названия дней недели
+        const daysOfWeek = ["ВС", "ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ"];
+        const fullDaysOfWeek = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
+        
+        // Месяц и год
+        const month = 0; // Январь (0-11)
+        const year = 2025;
+        
+        // DOM элементы
+        const calendarDays = document.getElementById('calendarDays');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalClose = document.getElementById('modalClose');
+        const modalDayTitle = document.getElementById('modalDayTitle');
+        const modalDate = document.getElementById('modalDate');
+        const modalStatus = document.getElementById('modalStatus');
+        const modalTimeSlots = document.getElementById('modalTimeSlots');
+        const bookButton = document.getElementById('bookButton');
+        const bookButtonText = document.getElementById('bookButtonText');
+        
+        // Переменные для хранения текущего выбора
+        let selectedDate = null;
+        let selectedTime = null;
+        
+        // Генерация календаря
+        function generateCalendar() {
+            calendarDays.innerHTML = '';
+            
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            
+            let firstDayOfWeek = firstDay.getDay();
+            firstDayOfWeek = firstDayOfWeek === 0 ? 6 : firstDayOfWeek - 1;
+            
+            // Пустые ячейки перед первым числом
+            for (let i = 0; i < firstDayOfWeek; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'day-cell empty-day';
+                calendarDays.appendChild(emptyCell);
+            }
+            
+            // Ячейки для всех дней месяца
+            for (let day = 1; day <= lastDay.getDate(); day++) {
+                const date = new Date(year, month, day);
+                const dayOfWeek = date.getDay();
+                const dateString = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                
+                const dayCell = document.createElement('div');
+                dayCell.className = 'day-cell';
+                dayCell.dataset.date = dateString;
+                
+                // Определяем статус дня
+                const isBusyDay = busyDays.includes(dateString);
+                const hasAvailability = availabilityData[dateString];
+                
+                if (isBusyDay) {
+                    dayCell.classList.add('busy-day');
+                } else if (hasAvailability) {
+                    dayCell.classList.add('free-day');
+                }
+                
+                // Номер дня
+                const dayNumber = document.createElement('div');
+                dayNumber.className = 'day-number';
+                dayNumber.textContent = day;
+                dayCell.appendChild(dayNumber);
+                
+                // День недели
+                const dayWeek = document.createElement('div');
+                dayWeek.className = 'day-of-week';
+                dayWeek.textContent = daysOfWeek[dayOfWeek];
+                dayCell.appendChild(dayWeek);
+                
+                // Индикатор статуса
+                const statusIndicator = document.createElement('div');
+                statusIndicator.className = 'status-indicator';
+                
+                if (isBusyDay) {
+                    statusIndicator.classList.add('busy');
+                } else if (hasAvailability) {
+                    statusIndicator.classList.add('free');
+                }
+                
+                dayCell.appendChild(statusIndicator);
+                
+                // Временные слоты
+                if (hasAvailability) {
+                    const timeSlots = document.createElement('div');
+                    timeSlots.className = 'time-slots';
+                    timeSlots.textContent = hasAvailability.join(', ');
+                    dayCell.appendChild(timeSlots);
+                }
+                
+                // Обработчик клика
+                dayCell.addEventListener('click', () => showDayDetails(dateString, day, dayOfWeek));
+                
+                calendarDays.appendChild(dayCell);
+            }
+        }
+        
+        // Показать детали дня
+        function showDayDetails(dateString, day, dayOfWeek) {
+            selectedDate = dateString;
+            selectedTime = null;
+            
+            const isBusyDay = busyDays.includes(dateString);
+            const availableTimes = availabilityData[dateString];
+            
+            // Обновляем заголовок
+            modalDayTitle.textContent = fullDaysOfWeek[dayOfWeek];
+            modalDate.textContent = `${day} января 2025`;
+            
+            // Обновляем статус
+            if (isBusyDay) {
+                modalStatus.textContent = "Занято";
+                modalStatus.className = "modal-status status-busy";
+            } else if (availableTimes) {
+                modalStatus.textContent = "Свободное время";
+                modalStatus.className = "modal-status status-free";
+            } else {
+                modalStatus.textContent = "Нет информации";
+                modalStatus.className = "modal-status";
+            }
+            
+            // Обновляем временные слоты
+            modalTimeSlots.innerHTML = '';
+            
+            if (isBusyDay) {
+                const noTimeSlot = document.createElement('div');
+                noTimeSlot.className = 'time-slot';
+                noTimeSlot.textContent = "День полностью занят";
+                modalTimeSlots.appendChild(noTimeSlot);
+                bookButton.disabled = true;
+                bookButtonText.textContent = "Записаться на выбранное время";
+            } else if (availableTimes && availableTimes.length > 0) {
+                availableTimes.forEach(time => {
+                    const timeSlot = document.createElement('div');
+                    timeSlot.className = 'time-slot free-time';
+                    timeSlot.textContent = time;
+                    timeSlot.dataset.time = time;
+                    
+                    timeSlot.addEventListener('click', () => {
+                        // Снимаем выделение со всех слотов
+                        document.querySelectorAll('.time-slot').forEach(slot => {
+                            slot.classList.remove('selected');
+                        });
+                        // Выделяем выбранный слот
+                        timeSlot.classList.add('selected');
+                        selectedTime = time;
+                        bookButton.disabled = false;
+                        bookButtonText.textContent = `Записаться на ${time}`;
+                    });
+                    
+                    modalTimeSlots.appendChild(timeSlot);
+                });
+                bookButton.disabled = true;
+                bookButtonText.textContent = "Выберите время для записи";
+            } else {
+                const noTimeSlot = document.createElement('div');
+                noTimeSlot.className = 'time-slot';
+                noTimeSlot.textContent = "Нет доступного времени";
+                modalTimeSlots.appendChild(noTimeSlot);
+                bookButton.disabled = true;
+                bookButtonText.textContent = "Записаться на выбранное время";
+            }
+            
+            // Показываем модальное окно
+            modalOverlay.style.display = 'flex';
+        }
+        
+        // Обработчик кнопки записи
+        bookButton.addEventListener('click', () => {
+            if (selectedDate && selectedTime) {
+                const [year, month, day] = selectedDate.split('-');
+                const dateFormatted = `${day}.${month}.${year}`;
+                
+                // Формируем сообщение
+                const message = `Здравствуйте! Хочу записаться на маникюр ${dateFormatted} на ${selectedTime}`;
+                const encodedMessage = encodeURIComponent(message);
+                
+                // Ссылка прямо в личные сообщения к @ZenaTvoa
+                const telegramUrl = `https://t.me/${TELEGRAM_USERNAME}?start=${encodedMessage}`;
+                
+                // Открываем Telegram
+                window.open(telegramUrl, '_blank');
+                
+                // Показываем подтверждение
+                setTimeout(() => {
+                    alert(`✅ Telegram открыт! Сообщение для @${TELEGRAM_USERNAME} готово к отправке.\n\nПросто нажмите "Отправить", чтобы завершить запись.`);
+                }, 500);
+                
+                // Закрываем модальное окно
+                modalOverlay.style.display = 'none';
+                
+                // Сброс выбора
+                selectedDate = null;
+                selectedTime = null;
+            }
+        });
+        
+        // Закрыть модальное окно
+        modalClose.addEventListener('click', () => {
+            modalOverlay.style.display = 'none';
+            selectedDate = null;
+            selectedTime = null;
+        });
+        
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) {
+                modalOverlay.style.display = 'none';
+                selectedDate = null;
+                selectedTime = null;
+            }
+        });
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                modalOverlay.style.display = 'none';
+                selectedDate = null;
+                selectedTime = null;
+            }
+        });
+        
+        // Инициализация календаря
+        generateCalendar();
+    </script>
+</body>
+</html>
